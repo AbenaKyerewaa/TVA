@@ -316,6 +316,12 @@ class BridalCollectionSeeder extends Seeder
         ];
 
         foreach ($bridalItems as $item) {
+            $step = 500;
+            $price = (float) (random_int((int) ceil(32000 / $step), (int) floor(144000 / $step)) * $step);
+            $compareAtPrice = ! empty($item['compare_at_price'])
+                ? (float) round($price * (1 + (random_int(10, 20) / 100)), -2)
+                : null;
+
             $product = Product::updateOrCreate(
                 ['sku' => $item['sku']],
                 [
@@ -324,9 +330,9 @@ class BridalCollectionSeeder extends Seeder
                     'slug' => $item['slug'],
                     'short_description' => $item['short_description'],
                     'description' => $item['description'],
-                    'price' => $item['price'],
-                    'compare_at_price' => $item['compare_at_price'],
-                    'cost_price' => round($item['price'] * 0.45, -2),
+                    'price' => $price,
+                    'compare_at_price' => $compareAtPrice,
+                    'cost_price' => round($price * 0.45, -2),
                     'materials' => $item['materials'],
                     'metal_color' => $item['metal_color'],
                     'gemstone' => $item['gemstone'],

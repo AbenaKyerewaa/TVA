@@ -21,10 +21,10 @@ class DatabaseSeeder extends Seeder
     /**
      * Helper to generate a prestigious luxury price ending in hundreds or thousands.
      */
-    protected function randomLuxuryPrice(int $min = 59000, int $max = 735000): float
+    protected function randomLuxuryPrice(int $min = 32000, int $max = 144000): float
     {
         $step = 500;
-        $randomSteps = rand((int) ($min / $step), (int) ($max / $step));
+        $randomSteps = random_int((int) ceil($min / $step), (int) floor($max / $step));
 
         return (float) ($randomSteps * $step);
     }
@@ -837,21 +837,9 @@ class DatabaseSeeder extends Seeder
                 continue;
             }
 
-            $existingProduct = Product::where('sku', $pData['sku'])->first();
-
-            if (isset($pData['price'])) {
-                $price = (float) $pData['price'];
-                $compareAtPrice = (float) ($pData['compare_at_price'] ?? round($price * 1.2, -2));
-                $costPrice = (float) round($price * 0.45, -2);
-            } elseif ($existingProduct && $existingProduct->price >= 59000) {
-                $price = (float) $existingProduct->price;
-                $compareAtPrice = (float) $existingProduct->compare_at_price;
-                $costPrice = (float) $existingProduct->cost_price;
-            } else {
-                $price = $this->randomLuxuryPrice(59000, 735000);
-                $compareAtPrice = (float) round($price * (1 + (rand(10, 25) / 100)), -3);
-                $costPrice = (float) round($price * 0.45, -3);
-            }
+            $price = $this->randomLuxuryPrice(32000, 144000);
+            $compareAtPrice = (float) round($price * (1 + (random_int(10, 25) / 100)), -3);
+            $costPrice = (float) round($price * 0.45, -3);
 
             $product = Product::updateOrCreate(
                 ['sku' => $pData['sku']],
